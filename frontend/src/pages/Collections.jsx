@@ -1,42 +1,45 @@
+// Colecciones del usuario: listado general (/colecciones) o detalle de una (/colecciones/:id).
 import { useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Plus, Layers, ArrowUpRight, ArrowLeft, Trash2, Pencil } from 'lucide-react';
-import { personalService } from '../services/api';
+import { Plus, ArrowLeft, Pencil } from 'lucide-react';
+import { personalService } from '../services/personalService';
 import { useLoad } from '../hooks/useLoad';
-import { PageTitle, ErrorBox, Loading, GameGrid, Cover, Empty } from '../components/UI';
+import { useAction } from '../hooks/useAction';
+import {
+  PageTitle,
+  ErrorBox,
+  Loading,
+  Empty,
+  CollectionForm,
+  CollectionDetail,
+  CollectionGrid,
+} from '../components';
 
 const load = () => Promise.all([personalService.collections(), personalService.library()]);
 
 export default function Collections() {
   const { id } = useParams(),
     navigate = useNavigate(),
-    { data, error, loading, reload } = useLoad(load);
-  
+    { data, error, loading, reload } = useLoad(load),
+    { busy, error: message, run } = useAction();
+
   const [form, setForm] = useState(false),
-    [editing, setEditing] = useState(null),
-    [busy, setBusy] = useState(false),
-    [message, setMessage] = useState('');
-  
+    [editing, setEditing] = useState(null);
+
   const [collections = [], games = []] = data || [],
     selected = id ? collections.find((c) => String(c.idColeccion) === id) : null;
-  async function run(fn, done) {
-    setBusy(true);
-    setMessage('');
-    try {
-      await fn();
-      done?.();
-      reload();
-    } catch (e) {
-      setMessage(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  
-  function submit(e) {
-    e.preventDefault();
-    const values = Object.fromEntries(new FormData(e.currentTarget));
-    run(
+
+  // Ejecuta la acción, corre `done` si salió bien y recarga los datos.
+  const act = (fn, done) =>
+    run(fn, {
+      onSuccess: () => {
+        done?.();
+        reload();
+      },
+    });
+
+  function save(values) {
+    act(
       () =>
         editing
           ? personalService.editCollection(editing.idColeccion, values)
@@ -47,10 +50,10 @@ export default function Collections() {
       },
     );
   }
-  
+
   if (error) return <ErrorBox message={error} retry={reload} />;
   if (loading) return <Loading />;
-  
+
   if (id && !selected)
     return (
       <Empty
@@ -59,7 +62,7 @@ export default function Collections() {
         action={false}
       />
     );
-  
+
   return (
     <>
       {id && (
@@ -86,117 +89,38 @@ export default function Collections() {
       </PageTitle>
       {message && <ErrorBox message={message} />}{' '}
       {form && (
-        <form
-          className="panel collection-form"
-          key={editing?.idColeccion || 'new'}
-          onSubmit={submit}
-        >
-          <h2>{editing ? 'Editar colección' : 'Un lugar para tus juegos'}</h2>
-          <label>
-            Nombre
-            <input
-              name="nombre"
-              required
-              maxLength={100}
-              defaultValue={editing?.nombre || ''}
-              placeholder="Por ejemplo: Aventuras inolvidables"
-            />
-          </label>
-          <label>
-            Descripción
-            <textarea
-              name="descripcion"
-              maxLength={1000}
-              defaultValue={editing?.descripcion || ''}
-              placeholder="¿Qué une a estos juegos?"
-            />
-          </label>
-          <div className="button-row">
-            <button className="button primary" disabled={busy}>
-              Guardar colección
-            </button>
-            <button type="button" className="button" onClick={() => setForm(false)}>
-              Cancelar
-            </button>
-          </div>
-        </form>
+        <CollectionForm
+          collection={editing}
+          busy={busy}
+          onSubmit={save}
+          onCancel={() => setForm(false)}
+        />
       )}
-      
+
       {selected ? (
-        <>
-          <div className="filterbar">
-            <span>{selected.juegos.length} juegos</span>
-            <button
-              className="danger-link"
-              disabled={busy}
-              onClick={() =>
-                run(
-                  () => personalService.deleteCollection(selected.idColeccion),
-                  () => navigate('/colecciones'),
-                )
-              }
-            >
-              <Trash2 size={15} />
-              Borrar colección
-            </button>
-          </div>
-          <GameGrid games={games.filter((g) => selected.juegos.includes(g.id))}>
-            {(g) => (
-              <button
-                className="danger-link"
-                disabled={busy}
-                onClick={() =>
-                  run(() => personalService.removeFromCollection(selected.idColeccion, g.id))
-                }
-              >
-                Quitar de colección
-              </button>
-            )}
-          </GameGrid>
-          <p className="muted collection-tip">
-            Agregá juegos a esta colección desde el detalle de cualquier título de tu biblioteca.
-          </p>
-        </>
+        <CollectionDetail
+          collection={selected}
+          games={games}
+          busy={busy}
+          onDelete={() =>
+            act(
+              () => personalService.deleteCollection(selected.idColeccion),
+              () => navigate('/colecciones'),
+            )
+          }
+          onRemoveGame={(g) =>
+            act(() => personalService.removeFromCollection(selected.idColeccion, g.id))
+          }
+        />
       ) : collections.length ? (
-        <div className="collections-grid">
-          {collections.map((c) => (
-            <Link
-              className="collection-card"
-              to={'/colecciones/' + c.idColeccion}
-              key={c.idColeccion}
-            >
-              <div className="collection-mosaic">
-                {games
-                  .filter((g) => c.juegos.includes(g.id))
-                  .slice(0, 3)
-                  .map((g) => (
-                    <Cover key={g.id} src={g.portadaUrl} title={g.titulo} />
-                  ))}
-                {!c.juegos.length && <Layers size={50} />}
-              </div>
-              <div className="collection-card-body">
-                <span className="eyebrow">COLECCIÓN PERSONAL</span>
-                <h2>{c.nombre}</h2>
-                <p>{c.descripcion || 'Una selección de tu universo gamer.'}</p>
-                <span>
-                  {c.juegos.length} juegos
-                  <ArrowUpRight size={20} />
-                </span>
-              </div>
-            </Link>
-          ))}
-          <button
-            className="new-collection"
-            onClick={() => {
-              setEditing(null);
-              setForm(true);
-            }}
-          >
-            <Plus size={34} />
-            <strong>Tu próxima colección</strong>
-            <span>Un nuevo lugar para tus historias</span>
-          </button>
-        </div>
+        <CollectionGrid
+          collections={collections}
+          games={games}
+          onNew={() => {
+            setEditing(null);
+            setForm(true);
+          }}
+        />
       ) : (
         <Empty
           title="Tu colección, tus reglas"

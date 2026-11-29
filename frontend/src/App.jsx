@@ -1,7 +1,7 @@
+// Rutas de la aplicación. Las rutas dentro de <Protected> requieren sesión iniciada.
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import Layout from './components/Layout';
-import { Loading, Empty } from './components/UI';
+import { Layout, Loading } from './components';
 import Home from './pages/Home';
 import Explore from './pages/Explore';
 import Detail from './pages/Detail';
@@ -11,6 +11,7 @@ import Stats from './pages/Stats';
 import Profile from './pages/Profile';
 import Activity from './pages/Activity';
 import Auth from './pages/Auth';
+import NotFound from './pages/NotFound';
 import './App.css';
 
 function Protected() {
@@ -21,7 +22,6 @@ function Protected() {
 }
 
 export default function App() {
-  
   return (
     <BrowserRouter>
       <AuthProvider>
@@ -41,15 +41,7 @@ export default function App() {
               <Route path="perfil" element={<Profile />} />
               <Route path="actividad" element={<Activity />} />
             </Route>
-            <Route
-              path="*"
-              element={
-                <Empty
-                  title="Esta aventura todavía no existe"
-                  text="Volvé a explorar el catálogo para encontrar tu camino."
-                />
-              }
-            />
+            <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
       </AuthProvider>

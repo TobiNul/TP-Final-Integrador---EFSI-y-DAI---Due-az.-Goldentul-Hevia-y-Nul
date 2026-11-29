@@ -1,16 +1,33 @@
-# React + Vite
+# Gamer Republic — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interfaz web de Gamer Republic, hecha con React 19, Vite, React Router 7 y Axios.
 
-Currently, two official plugins are available:
+## Comandos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Se corren desde la carpeta `frontend/`:
 
-## React Compiler
+| Comando            | Qué hace                                                        |
+| ------------------ | --------------------------------------------------------------- |
+| `npm install`      | Instala las dependencias.                                       |
+| `npm run dev`      | Levanta el servidor de desarrollo en `http://localhost:5173`.   |
+| `npm run build`    | Genera la versión de producción en `dist/`.                     |
+| `npm run preview`  | Sirve el contenido de `dist/` para probarlo.                    |
+| `npm run lint`     | Revisa el código con ESLint.                                    |
+| `npm run format`   | Formatea `src/` con Prettier.                                   |
+| `npm run test:e2e` | Corre las pruebas end-to-end con Playwright (levanta el backend de prueba). |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Desde la raíz del repo, `npm run dev` levanta backend y frontend juntos.
 
-## Expanding the ESLint configuration
+## Backend
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+En desarrollo, Vite redirige las llamadas a `/api` a `http://localhost:3000`. Para usar otro backend,
+definí `API_PROXY_TARGET` al correr `npm run dev`, o `VITE_API_URL` en un `.env` (ver `.env.example`).
+
+## Estructura de `src/`
+
+- `pages/`: una página por ruta.
+- `components/`: componentes reutilizables (se importan desde `components/index.js`) y subcarpetas con los de cada página.
+- `hooks/`: `useLoad` (cargar datos) y `useAction` (acciones con busy/error/éxito).
+- `services/`: cliente HTTP (`http.js`) y servicios de auth, catálogo y datos personales.
+- `context/`: sesión del usuario.
+- `styles/`: hojas de estilo, importadas desde `App.css`.

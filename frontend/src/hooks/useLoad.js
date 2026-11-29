@@ -1,3 +1,4 @@
+// Carga datos con un loader async y expone data, error, loading y reload.
 import { useCallback, useEffect, useState } from 'react';
 
 export function useLoad(loader) {

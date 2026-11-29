@@ -1,9 +1,10 @@
+// Buscador del catálogo con filtros, orden y paginación guardados en la URL.
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, ArrowLeft, ArrowRight } from 'lucide-react';
-import { catalogService } from '../services/api';
+import { catalogService } from '../services/catalogService';
 import { useLoad } from '../hooks/useLoad';
-import { PageTitle, ErrorBox, Loading, GameGrid, Empty } from '../components/UI';
+import { PageTitle, ErrorBox, Loading, GameGrid, Empty } from '../components';
 
 export default function Explore() {
   

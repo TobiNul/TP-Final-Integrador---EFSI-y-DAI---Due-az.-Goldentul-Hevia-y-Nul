@@ -1,10 +1,11 @@
+// Biblioteca del usuario (o solo favoritos) con filtros por estado, búsqueda y orden.
 import { states } from '../constants';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Heart, Search } from 'lucide-react';
-import { personalService } from '../services/api';
+import { personalService } from '../services/personalService';
 import { useLoad } from '../hooks/useLoad';
-import { PageTitle, GameGrid, ErrorBox, Loading, Empty } from '../components/UI';
+import { PageTitle, GameGrid, ErrorBox, Loading, Empty } from '../components';
 
 export default function Library({ favorites = false }) {
   const { data, error, loading, reload } = useLoad(personalService.library);

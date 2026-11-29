@@ -1,30 +1,22 @@
-import { useState } from 'react';
+// Pantalla de ingreso y registro (la misma página; `register` elige el modo).
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Gamepad2, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { ErrorBox } from '../components/UI';
+import { useAction } from '../hooks/useAction';
+import { ErrorBox } from '../components';
 
 export default function Auth({ register = false }) {
   const { user, login, register: signup } = useAuth(),
     location = useLocation();
-  const [error, setError] = useState(''),
-    [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
   if (user) return <Navigate to={location.state?.from || '/'} replace />;
-  
-  async function submit(e) {
+
+  function submit(e) {
     e.preventDefault();
-    setBusy(true);
-    setError('');
     const data = Object.fromEntries(new FormData(e.currentTarget));
-    try {
-      await (register ? signup : login)(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
+    run(() => (register ? signup : login)(data));
   }
-  
+
   return (
     <div className="auth-layout">
       <section className="auth-intro">

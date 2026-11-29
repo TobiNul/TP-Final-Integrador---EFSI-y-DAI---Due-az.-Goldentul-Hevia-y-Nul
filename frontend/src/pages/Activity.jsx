@@ -1,6 +1,7 @@
-import { personalService } from '../services/api';
+// Historial completo de actividad del usuario.
+import { personalService } from '../services/personalService';
 import { useLoad } from '../hooks/useLoad';
-import { PageTitle, ErrorBox, Loading, ActivityList, Empty } from '../components/UI';
+import { PageTitle, ErrorBox, Loading, ActivityList, Empty } from '../components';
 
 export default function Activity() {
   

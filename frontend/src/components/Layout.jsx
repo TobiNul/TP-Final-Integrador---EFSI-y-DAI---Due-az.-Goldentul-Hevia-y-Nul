@@ -1,3 +1,4 @@
+// Estructura común de todas las páginas: barra superior, navegación, contenido y footer.
 import { NavLink, Link, Outlet } from 'react-router-dom';
 import { UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';

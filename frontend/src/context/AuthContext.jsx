@@ -1,5 +1,6 @@
+// Contexto de sesión: usuario actual y acciones de login, registro, logout y edición.
 import { createContext, useContext, useEffect, useState } from 'react';
-import { authService } from '../services/api';
+import { authService } from '../services/authService';
 
 const AuthContext = createContext(null);
 

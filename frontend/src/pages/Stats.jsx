@@ -1,7 +1,8 @@
+// Estadísticas de la biblioteca: métricas, estados, géneros y plataformas.
 import { Trophy, Gamepad2, Clock3, Heart, Star, Layers, MessageSquare, Target } from 'lucide-react';
-import { personalService } from '../services/api';
+import { personalService } from '../services/personalService';
 import { useLoad } from '../hooks/useLoad';
-import { PageTitle, ErrorBox, Loading, Empty } from '../components/UI';
+import { PageTitle, ErrorBox, Loading, Empty } from '../components';
 
 export default function Stats() {
   const { data: s, error, loading, reload } = useLoad(personalService.stats);

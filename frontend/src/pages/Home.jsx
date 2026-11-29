@@ -1,10 +1,12 @@
+// Home: catálogo destacado y resumen personal (favoritos, progreso, colecciones, actividad).
 import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Heart, Trophy } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLoad } from '../hooks/useLoad';
-import { catalogService, personalService } from '../services/api';
-import { SectionTitle, ErrorBox, Loading, ActivityList, Cover, Empty } from '../components/UI';
+import { catalogService } from '../services/catalogService';
+import { personalService } from '../services/personalService';
+import { SectionTitle, ErrorBox, Loading, ActivityList, Cover, Empty } from '../components';
 
 export default function Home() {
   const { user } = useAuth(),

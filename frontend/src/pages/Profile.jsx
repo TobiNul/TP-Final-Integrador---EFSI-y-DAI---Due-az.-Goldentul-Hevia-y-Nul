@@ -1,9 +1,11 @@
+// Perfil del usuario: datos personales, edición del perfil, resumen, favoritos y actividad.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Pencil, UserRound, Gamepad2, Heart, Trophy } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { personalService } from '../services/api';
+import { personalService } from '../services/personalService';
 import { useLoad } from '../hooks/useLoad';
+import { useAction } from '../hooks/useAction';
 import {
   PageTitle,
   ErrorBox,
@@ -11,7 +13,8 @@ import {
   GameGrid,
   SectionTitle,
   ActivityList,
-} from '../components/UI';
+  ProfileForm,
+} from '../components';
 
 const load = () =>
   Promise.all([personalService.library(), personalService.activity(), personalService.stats()]);
@@ -21,42 +24,13 @@ export default function Profile() {
   const { user, update, logout } = useAuth(),
     { data, error, loading, reload } = useLoad(load),
     [editing, setEditing] = useState(false),
-    [busy, setBusy] = useState(false),
-    [message, setMessage] = useState('');
+    { busy, error: message, run } = useAction();
   const [games = [], activity = [], stats = {}] = data || [];
-  async function submit(e) {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.currentTarget));
-    setBusy(true);
-    setMessage('');
-    try {
-      await update({
-        ...f,
-        preferencias: f.preferencias
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
-      });
-      setEditing(false);
-    } catch (err) {
-      setMessage(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function exit() {
-    setBusy(true);
-    setMessage('');
-    try {
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      setMessage(error.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  
+
+  const save = (values) => run(() => update(values), { onSuccess: () => setEditing(false) });
+
+  const exit = () => run(logout, { onSuccess: () => navigate('/login') });
+
   return (
     <>
       <PageTitle title="Mi perfil" description="El jugador detrás de cada aventura." />
@@ -86,43 +60,12 @@ export default function Profile() {
       </section>
       {message && <ErrorBox message={message} />}{' '}
       {editing && (
-        <form className="panel profile-form" onSubmit={submit}>
-          <h2>Hacé tuyo este espacio</h2>
-          <label>
-            Nombre visible
-            <input name="nombreCompleto" maxLength={120} defaultValue={user.nombreCompleto || ''} />
-          </label>
-          <label>
-            Avatar (URL HTTPS)
-            <input
-              name="fotoPerfil"
-              type="url"
-              maxLength={2000}
-              defaultValue={user.fotoPerfil || ''}
-              placeholder="https://…"
-            />
-          </label>
-          <label>
-            Biografía
-            <textarea name="biografia" maxLength={1000} defaultValue={user.biografia || ''} />
-          </label>
-          <label>
-            Preferencias, separadas por comas
-            <input
-              name="preferencias"
-              defaultValue={user.preferencias.join(', ')}
-              placeholder="RPG, Aventura, Cooperativo"
-            />
-          </label>
-          <div className="button-row">
-            <button className="button primary" disabled={busy}>
-              Guardar perfil
-            </button>
-            <button className="button" type="button" onClick={() => setEditing(false)}>
-              Cancelar
-            </button>
-          </div>
-        </form>
+        <ProfileForm
+          user={user}
+          busy={busy}
+          onSubmit={save}
+          onCancel={() => setEditing(false)}
+        />
       )}
       {error ? (
         <ErrorBox message={error} retry={reload} />
