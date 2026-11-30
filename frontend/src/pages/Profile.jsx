@@ -16,8 +16,12 @@ import {
   ProfileForm,
 } from '../components';
 
-const load = () =>
-  Promise.all([personalService.library(), personalService.activity(), personalService.stats()]);
+async function load() {
+  const library = await personalService.library();
+  const activity = await personalService.activity();
+  const stats = await personalService.stats();
+  return [library, activity, stats];
+}
 
 export default function Profile() {
   const navigate = useNavigate();

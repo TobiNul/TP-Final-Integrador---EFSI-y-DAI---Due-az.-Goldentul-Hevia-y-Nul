@@ -1,5 +1,4 @@
 // Home: catálogo destacado y resumen personal (favoritos, progreso, colecciones, actividad).
-import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Heart, Trophy } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -12,20 +11,16 @@ export default function Home() {
   const { user } = useAuth(),
     catalog = useLoad(catalogService.list);
   
-  const loader = useCallback(
-    () =>
-      user
-        ? Promise.all([
-            personalService.library(),
-            personalService.collections(),
-            personalService.stats(),
-            personalService.activity(),
-          ])
-        : Promise.resolve(null),
-    [user],
-  );
-  
-  const personal = useLoad(loader),
+  async function loader() {
+    if (!user) return null;
+    const library = await personalService.library();
+    const collections = await personalService.collections();
+    const stats = await personalService.stats();
+    const activity = await personalService.activity();
+    return [library, collections, stats, activity];
+  }
+
+  const personal = useLoad(loader, [user]),
     [library = [], collections = [], stats = {}, activity = []] = personal.data || [];
   
   const featured = catalog.data?.[0],

@@ -1,89 +1,67 @@
-// Formulario de la experiencia personal con un juego: estado, puntuación, horas, favorito y reseña.
-// onSave recibe los datos listos para enviar al backend.
-import { Heart } from 'lucide-react';
-import { states } from '../../constants';
+// Experiencia personal con un juego.
+// La puntuación se guarda al tocarla; la reseña muestra "Guardar" si cambió.
+// onSave recibe únicamente los campos que cambian.
+import { useState } from 'react';
+import { Star } from 'lucide-react';
 
 export function ExperienceForm({ entry, busy, onSave }) {
+  const [review, setReview] = useState(entry.resena || ''),
+    [hover, setHover] = useState(0);
+
+  const dirty = review !== (entry.resena || ''),
+    shown = hover || entry.puntuacion || 0;
+
   function submit(e) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    onSave({
-      estado: f.get('estado'),
-      esFavorito: f.get('favorite') === 'on',
-      puntuacion: f.get('rating') ? Number(f.get('rating')) : null,
-      resena: f.get('review'),
-      horas: Number(f.get('hours')),
-    });
+    onSave({ resena: review });
   }
 
   return (
-    <form
-      // La key remonta el formulario cuando cambian los datos guardados, para refrescar los defaultValue.
-      key={
-        entry.id +
-        '-' +
-        entry.estado +
-        '-' +
-        entry.puntuacion +
-        '-' +
-        entry.esFavorito +
-        '-' +
-        entry.resena +
-        '-' +
-        entry.horas
-      }
-      onSubmit={submit}
-    >
-      <label>
-        Estado
-        <select name="estado" defaultValue={entry.estado}>
-          {states.map((s) => (
-            <option key={s}>{s}</option>
+    <form className="experience" onSubmit={submit}>
+      <div className="experience-row">
+        <span className="experience-label">Puntuación</span>
+        <div className="star-picker" onMouseLeave={() => setHover(0)}>
+          {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={n <= shown ? 'on' : ''}
+              disabled={busy}
+              aria-label={n + ' de 10'}
+              onMouseEnter={() => setHover(n)}
+              // Tocar la puntuación actual la borra.
+              onClick={() => onSave({ puntuacion: entry.puntuacion === n ? null : n })}
+            >
+              <Star size={16} />
+            </button>
           ))}
-        </select>
-      </label>
-      <div className="form-row">
-        <label>
-          Tu puntuación
-          <select name="rating" defaultValue={entry.puntuacion || ''}>
-            <option value="">Sin puntuar</option>
-            {Array.from({ length: 10 }, (_, i) => (
-              <option key={i + 1} value={i + 1}>
-                {i + 1} / 10
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Horas jugadas
-          <input
-            name="hours"
-            type="number"
-            min="0"
-            max="999999"
-            step=".1"
-            defaultValue={entry.horas}
-          />
-        </label>
+        </div>
+        <span className="star-value">{shown ? shown + '/10' : '—'}</span>
       </div>
-      <label className="checkbox">
-        <input type="checkbox" name="favorite" defaultChecked={entry.esFavorito} />
-        <Heart size={16} />
-        Es uno de mis favoritos
-      </label>
-      <label>
-        Tu reseña
-        <textarea
-          name="review"
-          maxLength={5000}
-          rows={4}
-          defaultValue={entry.resena}
-          placeholder="¿Qué te pareció esta aventura?"
-        />
-      </label>
-      <button className="button primary full" disabled={busy}>
-        Guardar experiencia
-      </button>
+
+      <textarea
+        aria-label="Tu reseña"
+        maxLength={5000}
+        rows={3}
+        value={review}
+        onChange={(e) => setReview(e.target.value)}
+        placeholder="Escribí tu reseña…"
+      />
+
+      {dirty && (
+        <div className="experience-actions">
+          <button
+            type="button"
+            className="button subtle"
+            onClick={() => setReview(entry.resena || '')}
+          >
+            Descartar
+          </button>
+          <button className="button primary" disabled={busy}>
+            Guardar
+          </button>
+        </div>
+      )}
     </form>
   );
 }

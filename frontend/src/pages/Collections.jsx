@@ -15,7 +15,11 @@ import {
   CollectionGrid,
 } from '../components';
 
-const load = () => Promise.all([personalService.collections(), personalService.library()]);
+async function load() {
+  const collections = await personalService.collections();
+  const library = await personalService.library();
+  return [collections, library];
+}
 
 export default function Collections() {
   const { id } = useParams(),

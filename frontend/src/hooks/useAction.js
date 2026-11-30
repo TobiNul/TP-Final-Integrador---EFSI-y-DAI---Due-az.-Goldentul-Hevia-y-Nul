@@ -1,13 +1,13 @@
 // Ejecuta una llamada al backend manejando busy, error y mensaje de éxito.
 // run(fn, { success, onSuccess }) devuelve true si salió bien y false si falló.
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 export function useAction() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [success, setSuccess] = useState('');
 
-  const run = useCallback(async (fn, { success: message = '', onSuccess } = {}) => {
+  async function run(fn, { success: message = '', onSuccess } = {}) {
     setBusy(true);
     setError('');
     setSuccess('');
@@ -22,7 +22,7 @@ export function useAction() {
     } finally {
       setBusy(false);
     }
-  }, []);
+  }
 
   return { busy, error, success, run };
 }

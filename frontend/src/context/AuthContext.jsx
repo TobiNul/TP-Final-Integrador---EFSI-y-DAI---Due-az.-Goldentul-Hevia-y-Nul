@@ -10,17 +10,19 @@ export function AuthProvider({ children }) {
     [error, setError] = useState('');
   useEffect(() => {
     let active = true;
-    authService
-      .me()
-      .then((data) => {
+
+    async function loadSession() {
+      try {
+        const data = await authService.me();
         if (active) setUser(data);
-      })
-      .catch((e) => {
+      } catch (e) {
         if (active && e.response?.status !== 401) setError(e.message);
-      })
-      .finally(() => {
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    }
+
+    loadSession();
     const expired = () => setUser(null);
     window.addEventListener('session-expired', expired);
     return () => {

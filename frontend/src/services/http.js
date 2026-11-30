@@ -15,7 +15,7 @@ api.interceptors.response.use(
     error.message =
       error.response?.data?.message ||
       'No hay conexión con el servidor. Comprobá que el backend esté activo.';
-    return Promise.reject(error);
+    throw error;
   },
 );
 

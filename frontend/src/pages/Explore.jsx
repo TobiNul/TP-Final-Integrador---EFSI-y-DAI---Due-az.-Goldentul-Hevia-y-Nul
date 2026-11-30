@@ -1,5 +1,5 @@
 // Buscador del catálogo con filtros, orden y paginación guardados en la URL.
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, ArrowLeft, ArrowRight } from 'lucide-react';
 import { catalogService } from '../services/catalogService';
@@ -16,12 +16,9 @@ export default function Explore() {
   
   const [query, setQuery] = useState(q);
   
-  const loader = useCallback(
-    () => catalogService.list({ q, genre, sort, page }),
-    [q, genre, sort, page],
-  );
-  
-  const { data, error, loading, reload } = useLoad(loader);
+  const loader = () => catalogService.list({ q, genre, sort, page });
+
+  const { data, error, loading, reload } = useLoad(loader, [q, genre, sort, page]);
   
   function change(key, value) {
     const next = new URLSearchParams(params);
