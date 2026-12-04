@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { pool } from './pool.js';
+import { pool } from '../config/db.js';
 try {
   await pool.query(await readFile(new URL('./001-app.sql', import.meta.url), 'utf8'));
   console.log('Migración aplicada.');

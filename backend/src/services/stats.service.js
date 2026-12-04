@@ -1,9 +1,10 @@
+import * as libraryRepository from '../repositories/library.repository.js';
+import * as collectionsRepository from '../repositories/collections.repository.js';
+
+// Calcula los números de la pantalla de estadísticas a partir de la biblioteca
 export function statistics(items, collections = 0) {
-  
   const count = (state) => items.filter((item) => item.estado === state).length;
-  
   const rated = items.filter((item) => item.puntuacion !== null);
-  
   const ranking = (key) =>
     Object.entries(
       items.reduce((acc, item) => {
@@ -13,7 +14,6 @@ export function statistics(items, collections = 0) {
     )
       .map(([name, value]) => ({ name, value }))
       .sort((a, b) => b.value - a.value);
-  
   return {
     total: items.length,
     completed: count('Terminado'),
@@ -31,4 +31,12 @@ export function statistics(items, collections = 0) {
     genres: ranking('generos'),
     platforms: ranking('plataformas'),
   };
+}
+
+export async function getStats(idUsuario) {
+  const [items, collections] = await Promise.all([
+    libraryRepository.findAll(idUsuario),
+    collectionsRepository.count(idUsuario),
+  ]);
+  return statistics(items, collections);
 }

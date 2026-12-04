@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import pg from 'pg';
-import { dbConfig } from '../src/configs/db-config.js';
+import { dbConfig } from '../src/config/db-config.js';
 let client;
 try {
   const url = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL) : null;

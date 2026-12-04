@@ -2,8 +2,9 @@
 // Se activa con CATALOGO=omdb y OMDB_API_KEY en backend/.env.
 // OMDb solo permite buscar por texto: sin búsqueda se listan los juegos de OMDb que ya están
 // guardados en la base (los que agregaron los usuarios), ordenados por popularidad.
-import { fail, id } from './errors.js';
-import { pool } from './database/pool.js';
+import { fail } from '../utils/http-error.js';
+import { id } from '../utils/validation.js';
+import * as videojuegoRepository from '../repositories/videojuego.repository.js';
 
 const cache = new Map();
 
@@ -48,7 +49,8 @@ export function normalize(d) {
   return {
     id: toId(d.imdbID),
     titulo: d.Title,
-    descripcion: value(d.Plot) || 'Este título todavía no tiene una descripción disponible en OMDb.',
+    descripcion:
+      value(d.Plot) || 'Este título todavía no tiene una descripción disponible en OMDb.',
     portadaUrl: value(d.Poster),
     imagen: null,
     generos: value(d.Genre) ? d.Genre.split(',').map((g) => g.trim()) : [],
@@ -60,15 +62,7 @@ export function normalize(d) {
 }
 
 async function saved({ sort, page }) {
-  const { rows } = await pool.query(
-    'SELECT v."idExterno" AS id,v.titulo,v.descripcion,v."portadaUrl",v.imagen,v.generos,v.plataformas,' +
-      'to_char(v."fechaLanzamiento",\'YYYY-MM-DD\') AS "fechaLanzamiento",v."puntuacionApi"::float AS "puntuacionApi",v.desarrolladora ' +
-      'FROM videojuegos v LEFT JOIN biblioteca b USING ("idVideojuego") WHERE v."proveedorApi"=\'omdb\' ' +
-      'GROUP BY v."idVideojuego" ORDER BY ' +
-      (sort === 'newest' ? 'v."fechaLanzamiento" DESC NULLS LAST' : 'count(b."idUsuario") DESC, v.titulo') +
-      ' LIMIT 24 OFFSET $1',
-    [(page - 1) * 24],
-  );
+  const rows = await videojuegoRepository.findSavedOmdb({ sort, offset: (page - 1) * 24 });
   return rows.map((g) => ({ ...g, id: Number(g.id) }));
 }
 

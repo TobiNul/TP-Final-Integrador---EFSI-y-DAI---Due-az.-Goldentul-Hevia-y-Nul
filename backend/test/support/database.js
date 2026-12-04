@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import { readFile } from 'node:fs/promises';
-import { pool } from '../../src/database/pool.js';
+import { pool } from '../../src/config/db.js';
 export async function testDatabase() {
   const db = new PGlite();
   await db.exec(await readFile(new URL('../../src/database/001-app.sql', import.meta.url), 'utf8'));

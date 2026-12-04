@@ -1,8 +1,9 @@
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
-import { pool, transaction, activity } from './pool.js';
-import { saveGame } from '../library.js';
-import { games, game } from '../igdb.js';
+import { pool, transaction } from '../config/db.js';
+import { saveGame } from '../services/library.service.js';
+import { games, game } from '../services/catalog.service.js';
+import { create as activity } from '../repositories/activity.repository.js';
 const titles = [
   'Elden Ring',
   'The Witcher 3: Wild Hunt',
@@ -33,7 +34,12 @@ try {
     const results = await games({ q: title });
     const found = results.find((g) => g.titulo.toLowerCase() === title.toLowerCase());
     if (!found)
-      throw new Error((process.env.CATALOGO === 'omdb' ? 'OMDb' : 'IGDB') + ' no devolvió el título exacto: ' + title + '. No se cargaron datos.');
+      throw new Error(
+        (process.env.CATALOGO === 'omdb' ? 'OMDb' : 'IGDB') +
+          ' no devolvió el título exacto: ' +
+          title +
+          '. No se cargaron datos.',
+      );
     catalog.push(process.env.CATALOGO === 'omdb' ? await game(found.id) : found);
   }
   const hash = await bcrypt.hash(process.env.DEMO_PASSWORD, 12);

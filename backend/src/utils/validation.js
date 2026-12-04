@@ -1,8 +1,4 @@
-export function fail(status, message) {
-  const error = new Error(message);
-  error.status = status;
-  throw error;
-}
+import { fail } from './http-error.js';
 
 export function id(value) {
   const n = Number(value);

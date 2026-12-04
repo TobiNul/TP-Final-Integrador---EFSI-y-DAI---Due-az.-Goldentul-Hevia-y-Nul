@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { statistics } from '../src/stats.js';
+import { statistics } from '../src/services/stats.service.js';
 
 test('estadísticas vacías no producen NaN ni porcentajes ficticios', () => {
   const s = statistics([]);

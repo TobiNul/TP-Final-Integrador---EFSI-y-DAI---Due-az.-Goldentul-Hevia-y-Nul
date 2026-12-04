@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import app from './app.js';
-import { pool } from './database/pool.js';
+import { pool } from './config/db.js';
 
 if (
   !process.env.JWT_SECRET ||
